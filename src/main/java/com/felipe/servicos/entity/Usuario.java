@@ -20,7 +20,7 @@ public class Usuario {
     private String login;
     private String email;
     private String senha;
-    private String papel;
+    private boolean admin;
 
     @OneToOne(mappedBy = "usuario")
     private Pessoa pessoa;

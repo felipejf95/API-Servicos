@@ -5,9 +5,10 @@ import com.felipe.servicos.service.UsuarioService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
-@RequestMapping("/teste")
+@RequestMapping("/servicos")
 
 public class UsuarioController {
 
@@ -17,14 +18,23 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    @GetMapping("/get")
+    @GetMapping
     public List<Usuario> getUsuarios(){
         return usuarioService.listUsuarios();
+    }
+
+    @GetMapping("/{id}")
+    public Optional<Usuario> getUsuario(@PathVariable Long id){
+        return usuarioService.findById(id);
     }
 
     @PostMapping
     public Usuario criarUsuario(@RequestBody Usuario usuario){
         return usuarioService.addUsuario(usuario);
     }
+
+
+
+
 
 }

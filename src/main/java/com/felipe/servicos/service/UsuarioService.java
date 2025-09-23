@@ -1,5 +1,6 @@
 package com.felipe.servicos.service;
 
+import com.felipe.servicos.exception.RegraNegocioException;
 import com.felipe.servicos.repository.UsuarioRepository;
 import com.felipe.servicos.entity.Usuario;
 import org.springframework.security.core.userdetails.User;
@@ -54,7 +55,7 @@ public class UsuarioService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findbylogin(username)
+        Usuario usuario = usuarioRepository.findBylogin(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario nao encontrado"));
 
         String[] roles = usuario.isAdmin()

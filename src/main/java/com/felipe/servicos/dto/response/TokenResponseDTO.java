@@ -1,4 +1,4 @@
-package com.felipe.servicos.dto;
+package com.felipe.servicos.dto.response;
 
 public record TokenResponseDTO(String token) {
 }

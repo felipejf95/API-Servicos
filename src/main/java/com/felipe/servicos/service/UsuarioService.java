@@ -1,5 +1,7 @@
 package com.felipe.servicos.service;
 
+import com.felipe.servicos.dto.request.UsuarioRequestDTO;
+import com.felipe.servicos.dto.response.UsuarioResponseDTO;
 import com.felipe.servicos.exception.RegraNegocioException;
 import com.felipe.servicos.repository.UsuarioRepository;
 import com.felipe.servicos.entity.Usuario;
@@ -30,19 +32,29 @@ public class UsuarioService implements UserDetailsService {
     }
 
 
-    public List<Usuario> listUsuarios() {
-        return usuarioRepository.findAll();
+    public List<UsuarioResponseDTO> listUsuarios() {
+        return usuarioRepository.findAll()
+                .stream()
+                .map(UsuarioResponseDTO::new)
+                .toList();
     }
 
-    public Optional<Usuario> findById(Long id) {
-        return usuarioRepository.findById(id);
+    public UsuarioResponseDTO findById(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Usuário não encontrado"));
+        return new UsuarioResponseDTO(usuario);
     }
 
 
-    public Usuario addUsuario(Usuario usuario){
-            validar(usuario);
-            usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
-            return usuarioRepository.save(usuario);
+    public UsuarioResponseDTO addUsuario(UsuarioRequestDTO usuarioRequestDTO){
+            validar(usuarioRequestDTO);
+            Usuario usuario = new Usuario(
+                usuarioRequestDTO.login(),
+                passwordEncoder.encode(usuarioRequestDTO.senha()),
+                usuarioRequestDTO.role()
+        );
+            usuarioRepository.save(usuario);
+            return new UsuarioResponseDTO(usuario);
     }
 
     public void excluir(Usuario usuario){
@@ -51,16 +63,16 @@ public class UsuarioService implements UserDetailsService {
     }
 
 
-    public void validar(Usuario usuario){
+    public void validar(UsuarioRequestDTO usuario){
         if(usuario == null)
             throw new RegraNegocioException("Usuario invalido");
-        if(this.usuarioRepository.findBylogin(usuario.getLogin()).isPresent())
+        if(this.usuarioRepository.findBylogin(usuario.login()).isPresent())
             throw new RegraNegocioException("Usuário já existente");
-        if(usuario.getLogin() == null || usuario.getLogin().isBlank())
+        if(usuario.login() == null || usuario.login().isBlank())
             throw new RegraNegocioException("Login invalido");
-        if(usuario.getSenha() == null || usuario.getSenha().isBlank())
+        if(usuario.senha() == null || usuario.senha().isBlank())
             throw new RegraNegocioException("Senha invalida");
-        if(usuario.getRole() == null || usuario.getRole().isBlank())
+        if(usuario.role() == null || usuario.role().isBlank())
             throw new RegraNegocioException("Role invalida");
 
     }

@@ -2,17 +2,16 @@ package com.felipe.servicos.controller;
 
 
 import com.felipe.servicos.config.TokenService;
-import com.felipe.servicos.dto.TokenResponseDTO;
+import com.felipe.servicos.dto.request.UsuarioRequestDTO;
+import com.felipe.servicos.dto.response.TokenResponseDTO;
+import com.felipe.servicos.dto.response.UsuarioResponseDTO;
 import com.felipe.servicos.entity.Usuario;
-import com.felipe.servicos.repository.UsuarioRepository;
 import com.felipe.servicos.service.UsuarioService;
-import org.springframework.security.core.userdetails.User; // ✅ certo
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,8 +31,8 @@ public class AuthController {
    private TokenService tokenService;
 
     @PostMapping("/login")
-    public ResponseEntity login(@RequestBody Usuario usuario) {
-        var usernamePassword = new UsernamePasswordAuthenticationToken(usuario.getLogin(), usuario.getSenha());
+    public ResponseEntity login(@RequestBody UsuarioRequestDTO usuario) {
+        var usernamePassword = new UsernamePasswordAuthenticationToken(usuario.login(), usuario.senha());
         var authentication = this.authenticationManager.authenticate(usernamePassword);
 
         var user = (UserDetails) authentication.getPrincipal();
@@ -44,8 +43,8 @@ public class AuthController {
 
 
     @PostMapping("/register")
-    public ResponseEntity register(@RequestBody Usuario usuario) {
-        Usuario novoUsuario = usuarioService.addUsuario(usuario);
+    public ResponseEntity register(@RequestBody UsuarioRequestDTO usuario) {
+        usuarioService.addUsuario(usuario);
         return ResponseEntity.ok().build();
     }
 }

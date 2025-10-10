@@ -1,7 +1,10 @@
 package com.felipe.servicos.controller;
 
+import com.felipe.servicos.dto.request.UsuarioRequestDTO;
+import com.felipe.servicos.dto.response.UsuarioResponseDTO;
 import com.felipe.servicos.entity.Usuario;
 import com.felipe.servicos.service.UsuarioService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,18 +22,19 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public List<Usuario> getUsuarios(){
+    public List<UsuarioResponseDTO> getUsuarios(){
         return usuarioService.listUsuarios();
     }
 
     @GetMapping("/{id}")
-    public Optional<Usuario> getUsuario(@PathVariable Long id){
-        return usuarioService.findById(id);
+    public ResponseEntity<UsuarioResponseDTO> getUsuario(@PathVariable Long id) {
+        UsuarioResponseDTO usuarioDTO = usuarioService.findById(id);
+        return ResponseEntity.ok(usuarioDTO);
     }
-
     @PostMapping
-    public Usuario criarUsuario(@RequestBody Usuario usuario){
-        return usuarioService.addUsuario(usuario);
+    public ResponseEntity<UsuarioResponseDTO> criarUsuario(@RequestBody UsuarioRequestDTO usuarioDTO){
+        UsuarioResponseDTO usuario =  usuarioService.addUsuario(usuarioDTO);
+        return ResponseEntity.ok(usuario);
     }
 
 

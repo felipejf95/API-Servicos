@@ -3,10 +3,13 @@ package com.felipe.servicos.service;
 import com.felipe.servicos.exception.RegraNegocioException;
 import com.felipe.servicos.repository.UsuarioRepository;
 import com.felipe.servicos.entity.Usuario;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +18,10 @@ import java.util.Optional;
 
 @Service
 public class UsuarioService implements UserDetailsService {
+
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private final UsuarioRepository usuarioRepository;
 
@@ -33,8 +40,9 @@ public class UsuarioService implements UserDetailsService {
 
 
     public Usuario addUsuario(Usuario usuario){
-        validar(usuario);
-        return usuarioRepository.save(usuario);
+            validar(usuario);
+            usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
+            return usuarioRepository.save(usuario);
     }
 
     public void excluir(Usuario usuario){
@@ -44,11 +52,16 @@ public class UsuarioService implements UserDetailsService {
 
 
     public void validar(Usuario usuario){
+        if(usuario == null)
+            throw new RegraNegocioException("Usuario invalido");
+        if(this.usuarioRepository.findBylogin(usuario.getLogin()).isPresent())
+            throw new RegraNegocioException("Usuário já existente");
         if(usuario.getLogin() == null || usuario.getLogin().isBlank())
             throw new RegraNegocioException("Login invalido");
-
         if(usuario.getSenha() == null || usuario.getSenha().isBlank())
-            throw new RegraNegocioException("Senha vazia");
+            throw new RegraNegocioException("Senha invalida");
+        if(usuario.getRole() == null || usuario.getRole().isBlank())
+            throw new RegraNegocioException("Role invalida");
 
     }
 
